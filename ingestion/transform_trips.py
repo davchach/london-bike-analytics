@@ -1,10 +1,8 @@
 from pathlib import Path
-import sys
 import pandas as pd
 
-RAW_PATH = Path("data/sample/sample_trips.csv")
-OUTPUT_DIR = Path("data/silver")
-OUTPUT_PATH = OUTPUT_DIR / "trips.parquet"
+RAW_DIR = Path("data/raw/trips")
+SILVER_DIR = Path("data/silver/trips")
 
 
 def transform_trips(df: pd.DataFrame) -> pd.DataFrame:
@@ -35,6 +33,7 @@ def transform_trips(df: pd.DataFrame) -> pd.DataFrame:
     df["start_timestamp"] = pd.to_datetime(df["start_timestamp"], errors="coerce")
     df["end_timestamp"] = pd.to_datetime(df["end_timestamp"], errors="coerce")
 
+    # Keep IDs numeric but allow missing values (Int64/Int32 are nullable dtypes).
     df["trip_id"] = pd.to_numeric(df["trip_id"], errors="coerce").astype("Int64")
     df["start_station_id"] = pd.to_numeric(df["start_station_id"], errors="coerce").astype("Int64")
     df["end_station_id"] = pd.to_numeric(df["end_station_id"], errors="coerce").astype("Int64")
@@ -75,30 +74,38 @@ def transform_trips(df: pd.DataFrame) -> pd.DataFrame:
     return df[ordered_columns]
 
 
-def main():
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-
-    df = pd.read_csv(RAW_PATH)
+def process_file(input_path: Path, output_path: Path) -> None:
+    df = pd.read_csv(input_path)
     transformed = transform_trips(df)
 
-    print("\n=== TRANSFORMED HEAD ===")
-    print(transformed.head())
-
-    print("\n=== TRANSFORMED INFO ===")
-    print(transformed.info())
-
-    print("\n=== ROW COUNT ===")
-    print(len(transformed))
-
-    sys.stdout.flush()
+    output_path.parent.mkdir(parents=True, exist_ok=True)
     try:
-        transformed.to_parquet(OUTPUT_PATH, index=False, engine="pyarrow")
+        transformed.to_parquet(output_path, index=False, engine="pyarrow")
     except ImportError as exc:
         raise SystemExit(
             "Parquet write requires 'pyarrow' (recommended) or 'fastparquet'. "
-            "Install dependencies with: pip install -r requirements.txt"
+            "Install dependencies with: python -m pip install -r requirements.txt"
         ) from exc
-    print(f"\nSaved parquet to: {OUTPUT_PATH}")
+
+    print(f"Processed: {input_path.name} -> {output_path.name} ({len(transformed)} rows)")
+
+
+def main():
+    if not RAW_DIR.exists():
+        raise FileNotFoundError(f"Raw directory not found: {RAW_DIR}")
+
+    csv_files = sorted(RAW_DIR.glob("*.csv"))
+
+    if not csv_files:
+        raise FileNotFoundError(f"No CSV files found in: {RAW_DIR}")
+
+    SILVER_DIR.mkdir(parents=True, exist_ok=True)
+
+    for csv_file in csv_files:
+        output_file = SILVER_DIR / f"{csv_file.stem}.parquet"
+        process_file(csv_file, output_file)
+
+    print("\nAll files processed successfully.")
 
 
 if __name__ == "__main__":
