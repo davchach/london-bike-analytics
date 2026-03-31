@@ -215,3 +215,12 @@ terraform/.terraform.lock.hcl
 terraform/terraform.tfstate
 terraform/terraform.tfstate.*
 terraform/terraform.tfvars
+
+# Local data artifacts
+data/raw/
+data/silver/
+
+# Airflow state/logs and credentials
+airflow/logs/
+airflow/creds/
+airflow/airflow/creds/
