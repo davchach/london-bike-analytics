@@ -19,7 +19,7 @@ def upload_file(bucket_name: str, local_path: Path, gcs_path: str) -> None:
     if not local_path.exists():
         raise FileNotFoundError(f"Local file not found: {local_path}")
 
-    client = storage.Client()
+    client = storage.Client(project="davchach-london-bike-analytics")
     bucket = client.bucket(bucket_name)
     blob = bucket.blob(gcs_path)
     blob.upload_from_filename(str(local_path))

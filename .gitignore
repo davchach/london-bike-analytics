@@ -219,6 +219,7 @@ terraform/terraform.tfvars
 # Local data artifacts
 data/raw/
 data/silver/
+data/sample/
 
 # Airflow state/logs and credentials
 airflow/logs/

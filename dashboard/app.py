@@ -13,7 +13,7 @@ client = bigquery.Client(project=PROJECT_ID)
 
 
 @st.cache_data
-def load_daily_trip_volume() -> pd.DataFrame:
+def load_daily_trip_volume():
     query = """
     SELECT
         trip_date,
@@ -25,7 +25,7 @@ def load_daily_trip_volume() -> pd.DataFrame:
 
 
 @st.cache_data
-def load_top_start_stations() -> pd.DataFrame:
+def load_top_start_stations():
     query = """
     SELECT
         start_station_name,
@@ -37,7 +37,7 @@ def load_top_start_stations() -> pd.DataFrame:
 
 
 @st.cache_data
-def load_kpis() -> pd.DataFrame:
+def load_kpis():
     query = """
     SELECT
         COUNT(*) AS total_trips,
@@ -48,12 +48,38 @@ def load_kpis() -> pd.DataFrame:
     return client.query(query).to_dataframe()
 
 
-st.title("London Bike Analytics")
-st.markdown("Dashboard for Santander Cycle Hire trip analysis.")
+# ---------------- UI ----------------
+
+st.title("🚲 London Bike Analytics")
+st.markdown("Interactive dashboard for Santander Cycle Hire usage")
 
 kpi_df = load_kpis()
 daily_df = load_daily_trip_volume()
 stations_df = load_top_start_stations()
+
+# ---------------- FILTER ----------------
+
+st.sidebar.header("Filters")
+
+min_date = pd.to_datetime(daily_df["trip_date"]).min()
+max_date = pd.to_datetime(daily_df["trip_date"]).max()
+
+date_range = st.sidebar.date_input(
+    "Select date range",
+    value=(min_date, max_date)
+)
+
+if len(date_range) == 2:
+    start_date, end_date = date_range
+
+    daily_df = daily_df[
+        (pd.to_datetime(daily_df["trip_date"]) >= pd.to_datetime(start_date)) &
+        (pd.to_datetime(daily_df["trip_date"]) <= pd.to_datetime(end_date))
+    ]
+
+# ---------------- KPIs ----------------
+
+st.subheader("Key Metrics")
 
 col1, col2, col3 = st.columns(3)
 
@@ -66,8 +92,25 @@ with col2:
 with col3:
     st.metric("Avg trip duration (min)", f"{kpi_df.loc[0, 'avg_trip_duration_min']}")
 
-st.subheader("Trip volume over time")
-st.line_chart(daily_df.set_index("trip_date"))
+st.markdown("---")
 
-st.subheader("Top 10 start stations")
-st.bar_chart(stations_df.set_index("start_station_name"))
+# ---------------- CHARTS ----------------
+
+col_left, col_right = st.columns(2)
+
+with col_left:
+    st.subheader("Trips over time")
+    st.line_chart(
+        daily_df.set_index("trip_date")
+    )
+
+with col_right:
+    st.subheader("Top 10 start stations")
+    st.bar_chart(
+        stations_df.set_index("start_station_name")
+    )
+
+# ---------------- FOOTER ----------------
+
+st.markdown("---")
+st.caption("Data source: TfL Santander Cycle Hire | Built with dbt + BigQuery + Streamlit")
