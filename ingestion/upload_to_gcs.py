@@ -3,16 +3,10 @@ from google.cloud import storage
 
 BUCKET_NAME = "davchach-london-bike-analytics-lake"
 
-LOCAL_TO_GCS = [
-    {
-        "local_path": Path("data/raw/trips/JourneyDataExtract16Dec2025-31Dec2025.csv"),
-        "gcs_path": "raw/trips/JourneyDataExtract16Dec2025-31Dec2025.csv",
-    },
-    {
-        "local_path": Path("data/silver/trips/JourneyDataExtract16Dec2025-31Dec2025.parquet"),
-        "gcs_path": "silver/trips/JourneyDataExtract16Dec2025-31Dec2025.parquet",
-    },
-]
+RAW_LOCAL_DIR = Path("data/raw/trips")
+SILVER_LOCAL_DIR = Path("data/silver/trips")
+RAW_GCS_PREFIX = "raw/trips"
+SILVER_GCS_PREFIX = "silver/trips"
 
 
 def upload_file(bucket_name: str, local_path: Path, gcs_path: str) -> None:
@@ -28,11 +22,30 @@ def upload_file(bucket_name: str, local_path: Path, gcs_path: str) -> None:
 
 
 def main():
-    for item in LOCAL_TO_GCS:
+    raw_files = sorted(RAW_LOCAL_DIR.glob("*.csv"))
+    silver_files = sorted(SILVER_LOCAL_DIR.glob("*.parquet"))
+
+    if not raw_files:
+        raise FileNotFoundError(f"No raw CSV files found in: {RAW_LOCAL_DIR}")
+
+    if not silver_files:
+        raise FileNotFoundError(
+            f"No silver Parquet files found in: {SILVER_LOCAL_DIR}. "
+            "Run: python ingestion/transform_trips.py"
+        )
+
+    for path in raw_files:
         upload_file(
             bucket_name=BUCKET_NAME,
-            local_path=item["local_path"],
-            gcs_path=item["gcs_path"],
+            local_path=path,
+            gcs_path=f"{RAW_GCS_PREFIX}/{path.name}",
+        )
+
+    for path in silver_files:
+        upload_file(
+            bucket_name=BUCKET_NAME,
+            local_path=path,
+            gcs_path=f"{SILVER_GCS_PREFIX}/{path.name}",
         )
 
     print("\nAll files uploaded successfully.")

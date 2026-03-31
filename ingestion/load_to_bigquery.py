@@ -3,7 +3,9 @@ from google.cloud import bigquery
 PROJECT_ID = "davchach-london-bike-analytics"
 DATASET_ID = "bike_staging"
 TABLE_ID = "stg_bike_trips"
-GCS_URI = "gs://davchach-london-bike-analytics-lake/silver/trips/JourneyDataExtract16Dec2025-31Dec2025.parquet"
+BUCKET_NAME = "davchach-london-bike-analytics-lake"
+# Load all parquet files produced by `ingestion/transform_trips.py` and uploaded by `ingestion/upload_to_gcs.py`.
+GCS_URI = f"gs://{BUCKET_NAME}/silver/trips/*.parquet"
 
 
 def main():
