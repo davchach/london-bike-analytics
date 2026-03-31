@@ -1,0 +1,20 @@
+select
+    trip_id,
+    start_timestamp,
+    end_timestamp,
+    trip_date,
+    trip_year,
+    trip_month,
+    trip_week,
+    trip_day,
+    trip_hour,
+    start_station_id,
+    start_station_name,
+    end_station_id,
+    end_station_name,
+    bike_id,
+    bike_model,
+    trip_duration_text,
+    trip_duration_ms,
+    trip_duration_min
+from {{ source('bike_staging', 'stg_bike_trips') }}

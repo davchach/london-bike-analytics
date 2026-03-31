@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: stg_bike_trips
+    description: Cleaned staging model for London bike trips.
+    columns:
+      - name: trip_id
+        description: Unique identifier of the trip.
+        tests:
+          - not_null
+          - unique
+
+      - name: start_timestamp
+        description: Timestamp when the trip started.
+        tests:
+          - not_null
+
+      - name: trip_date
+        description: Date derived from start_timestamp.
+        tests:
+          - not_null
+
+      - name: start_station_id
+        description: Start station identifier.
+        tests:
+          - not_null
+
+      - name: start_station_name
+        description: Start station name.
+        tests:
+          - not_null
+
+      - name: trip_duration_ms
+        description: Trip duration in milliseconds.
+        tests:
+          - not_null

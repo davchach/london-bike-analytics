@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: bike_staging
+    database: davchach-london-bike-analytics
+    schema: bike_staging
+    tables:
+      - name: stg_bike_trips
+        description: Staging table loaded from parquet files in GCS.
