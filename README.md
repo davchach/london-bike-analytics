@@ -1,19 +1,33 @@
-This project was built as part of my Data Engineering learning path.  
-I focused on building a full end-to-end pipeline using GCP, dbt and Airflow.
+# 🚲 London Bike Analytics
 
+End-to-end data pipeline on GCP using Airflow, dbt and BigQuery.  
+Data is processed from raw CSV files to an analytical dashboard.
 
-London Bike Analytics
+This project was built as part of my Data Engineering learning path, focusing on building a complete production-style pipeline.
 
-Problem Description
+---
+
+## ⚠️ Before running the pipeline
+
+Place TfL CSV files in:
+
+data/raw/trips/
+
+Example:
+data/raw/trips/JourneyDataExtract16Dec2025-31Dec2025.csv
+
+---
+
+## Problem Description
 
 This project analyzes the usage of London’s Santander Cycle Hire system.
 
 The goal is to build a complete end-to-end batch data pipeline that:
-	•	ingests bike trip data from a public dataset,
-	•	stores it in a cloud data lake,
-	•	loads it into a cloud data warehouse,
-	•	transforms it into analytics-ready models,
-	•	and visualizes key insights in a dashboard.
+- ingests bike trip data from a public dataset,
+- stores it in a cloud data lake,
+- loads it into a cloud data warehouse,
+- transforms it into analytics-ready models,
+- and visualizes key insights in a dashboard.
 
 The dashboard answers two main questions:
 	1.	How does bike usage change over time?
@@ -65,6 +79,7 @@ Format: CSV → transformed to Parquet
 
 Note: Data is currently downloaded manually. 
 Automating ingestion is planned as a future improvement.
+Files are processed using wildcard patterns, allowing multiple CSV files to be ingested.
 ⸻
 
 Data Pipeline
